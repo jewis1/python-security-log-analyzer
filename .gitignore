@@ -1,10 +1,13 @@
-# Python virtual environments
-.venv/
-venv/
-
-# Python bytecode and cache
+# Python-generated files
 __pycache__/
 *.pyc
 
-# Pytest cache
+# Virtual environments
+.venv/
+venv/
+
+# Automated testing cache
 .pytest_cache/
+
+# Local editor configuration
+.vscode/
