@@ -1,13 +1,26 @@
 # Python Security Log Analyzer
-A beginner-level Python security analysis tool to log user activities such as logins, logouts, and suspicious failed login attempts, etc. 
-## Project Goal
-The goal of this project is to demonstrate my familiarity with Python fundamentals while expanding my knowledge of programming and how it can be applied to security monitoring
-## Current Features
-V.01:
--Evaluates a login status 
--Identifies failed login attempts
--Generates a basic security alert
--Includes sample authentication log data 
+
+A Python-based command-line security analysis tool designed to process authentication logs, identify suspicious failed-login patterns, and detect potential brute-force activity using configurable threshold-based sliding-window analysis.
+
+## Project Overview
+
+Authentication logs provide valuable insight into suspicious activity, unauthorized access attempts, and potential security threats. However, individual failed login attempts do not necessarily indicate malicious behavior.
+
+This project demonstrates how Python can be applied to security monitoring by aggregating authentication events, evaluating their chronological relationships, and identifying source IP addresses that meet configurable detection criteria.
+
+Developed as a hands-on cybersecurity portfolio project, the application emphasizes modular programming, defensive error handling, data integrity, automated testing, and practical security automation.
+
+## Core Capabilities
+
+- Authentication log parsing and event classification.
+- Failed-login aggregation by source IP address.
+- Configurable detection thresholds and time windows.
+- Sliding-window brute-force detection.
+- Malformed record handling and parsing resilience.
+- Command-line configuration and execution.
+- Structured CSV security report generation.
+- Source-log overwrite and hard-link protection.
+- Automated unit, integration, and command-line testing.
 ## Technologies (WBU)
 -Python
 
