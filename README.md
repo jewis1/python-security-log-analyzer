@@ -1,177 +1,209 @@
+
 # Python Security Log Analyzer
 
-A Python-based command-line security analysis tool developed to examine authentication records, identify suspicious failed-login patterns, and detect potential brute-force activity within configurable time windows.
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![Testing](https://img.shields.io/badge/Tests-73%20Passed-brightgreen)
+![Version](https://img.shields.io/badge/Version-2.0-blue)
 
 ## Project Overview
 
-This project was initiated as a practical exploration of how Python programming fundamentals could be applied to cybersecurity and authentication monitoring.
+The Python Security Log Analyzer was developed to strengthen
+my understanding of Python programming and its practical
+application to cybersecurity and security monitoring.
 
-What initially began as a simple failed-login detection script was gradually developed into a modular security analysis application. Throughout development, several challenges were encountered involving authentication data extraction, chronological event evaluation, configuration validation, filesystem protection, and application reliability.
+What initially began as a basic login-status evaluation
+program was gradually expanded into a configurable
+authentication log analysis tool capable of identifying
+potential brute-force activity.
 
-Rather than relying solely on the number of failed authentication attempts, a time-based detection mechanism was implemented to distinguish isolated login failures from potentially suspicious patterns of activity.
-
-Considerable attention was also given to debugging, exception handling, automated testing, and source-code refinement. Redundant data structures were eliminated, existing functionality was preserved, and unnecessary implementation complexity was reduced.
+Throughout development, particular attention was given to
+log parsing, timestamp validation, error handling, detection
+accuracy, structured reporting, and automated testing.
 
 ## Core Capabilities
 
-- Authentication records are extracted and classified according to their event types.
-- Failed-login attempts are aggregated independently by source IP address.
-- Potential brute-force activity is identified through configurable threshold-based sliding-window analysis.
-- Malformed records, invalid timestamps, and unrecognized authentication events are identified and excluded from analysis.
-- Detection parameters and file destinations are configured through a command-line interface.
-- Authentication statistics and detection results are exported into structured CSV reports when requested.
-- Source authentication logs are protected against accidental report overwrites, including destinations referencing the same underlying file.
-- Application behavior is evaluated through automated unit, integration, and command-line tests.
+- Authentication log parsing and event classification
+- Failed-login counting and source IP tracking
+- Time-based brute-force detection
+- Configurable detection thresholds and time windows
+- Malformed authentication record handling
+- Invalid timestamp and configuration validation
+- Structured CSV security reporting
+- Source log overwrite protection
+- Automated testing and regression validation
 
-## Development Challenges & Engineering Decisions
+## Development Challenges
 
-### Authentication Data Processing
+Several challenges were encountered throughout the
+development of this application.
 
-During earlier stages of development, failed-login statistics were maintained across multiple independent data structures. This introduced unnecessary redundancy and the potential for inconsistent results.
+Initially, detection was based on cumulative failed-login
+counts. This approach was later expanded to evaluate
+failed authentication attempts within a configurable
+time window.
 
-The parsing mechanism was subsequently refined so that failure counts and source IP statistics could be derived directly from collected authentication timestamps.
+Additional challenges included handling invalid timestamps,
+malformed records, inconsistent event ordering, filesystem
+errors, and preventing generated reports from overwriting
+source authentication logs.
 
-### Time-Based Threat Detection
+Automated tests were introduced to validate these
+behaviors and reduce the likelihood of regressions
+as new functionality was implemented.
 
-A significant challenge was encountered when repeated authentication failures occurred across extended or irregular periods.
+## System Architecture
 
-A sliding-window detection mechanism was implemented to evaluate consecutive groups of failed-login attempts within a configurable time interval. Chronological sorting was incorporated to accommodate authentication records that were not necessarily recorded in sequential order.
+The application is organized around the following
+processing stages:
 
-Duplicate brute-force alerts from the same source IP were also prevented.
+1. Command-line configuration and validation
+2. Authentication log parsing
+3. Failed-login aggregation by source IP
+4. Time-based brute-force detection
+5. Terminal output and optional CSV reporting
 
-### Error Handling & Application Resilience
+Detailed documentation:
 
-Several failure conditions were considered throughout development, including malformed authentication records, invalid configuration values, inaccessible files, missing directories, and unsuccessful CSV exports.
+- [System Architecture](docs/architecture.md)
+- [Threat Detection Logic](docs/detection-logic.md)
+- [Technical Demonstrations](docs/demonstrations.md)
 
-Exception-handling mechanisms were incorporated so that anticipated failures could be communicated without unnecessary application termination. Invalid individual authentication records were excluded while remaining valid records continued to be processed.
+## Getting Started
 
-### Filesystem Protection & Data Integrity
+### Requirements
 
-During the implementation of CSV reporting, the possibility of accidentally overwriting the original authentication log was identified.
+- Python 3
+- Pytest for automated testing
 
-Filesystem validation was introduced to prevent report destinations from referencing the source log, including through hard links.
+### Default Execution
 
-This protection was subsequently strengthened so that unexpected filesystem inspection errors would prevent report generation rather than allow execution to proceed without reliable validation.
+```powershell
+python analyzer.py
+```
 
-### Automated Testing & Source-Code Refinement
+The default detection configuration identifies source IPs
+associated with at least three failed authentication
+attempts within five minutes.
 
-As additional functionality was introduced, manual verification became increasingly difficult to maintain consistently.
+### Custom Detection Configuration
 
-An automated testing infrastructure was established using pytest to evaluate individual functions, integrated application behavior, and command-line execution.
+```powershell
+python analyzer.py --threshold 4 --window 1
+```
 
-Following the implementation of the core functionality, the source code was reviewed to eliminate redundant operations, standardize documentation, preserve modularity, and improve maintainability.
+### Custom Authentication Log
 
-## Application Architecture
+```powershell
+python analyzer.py --file sample_logs/resilience_test.log
+```
 
-The application was organized around eight core functions, with individual responsibilities assigned to configuration validation, authentication processing, threat detection, statistical reporting, CSV generation, and application coordination.
+### CSV Report Generation
 
-Authentication records are processed through the following sequence:
+```powershell
+python analyzer.py --report docs/demo-report.csv
+```
 
-1. Command-line configuration and filesystem validation.
-2. Authentication record parsing and classification.
-3. Failed-login timestamp collection and statistical aggregation.
-4. Chronological sorting and sliding-window evaluation.
-5. Security alert generation.
-6. Optional CSV report generation.
+## Command-Line Arguments
 
-## Installation & Usage
+| Argument | Default | Description |
+|---|---|---|
+| `--threshold` | 3 | Minimum failed-login attempts |
+| `--window` | 5 | Detection window in minutes |
+| `--file` | sample_logs/login.log | Authentication log path |
+| `--report` | None | Optional CSV report destination |
 
-The application was developed using Python, with its core functionality implemented entirely through standard-library modules.
+## Technical Demonstration
 
-No third-party dependencies are required for normal application execution. Pytest is required for automated testing.
+The sample authentication dataset contains 16 failed
+login attempts distributed across five source IPs.
 
-The application may be executed using the default authentication dataset:
+Under the default detection configuration, three source
+IPs are identified for potential brute-force activity.
 
-`python analyzer.py`
+![Analyzer execution](docs/screenshots/analyzer-execution.png)
 
-Custom detection parameters may be specified:
+Additional demonstrations covering configurable detection,
+malformed record handling, CSV reporting, and automated
+testing are available in the
+[Technical Demonstrations](docs/demonstrations.md) documentation.
 
-`python analyzer.py --threshold 3 --window 5`
-
-An alternative authentication log may be supplied:
-
-`python analyzer.py --file sample_logs/resilience_test.log`
-
-A structured CSV report may be generated:
-
-`python analyzer.py --report report.csv`
-
-## Detection Demonstration
-
-Under the default configuration, potential brute-force activity is identified when three or more failed authentication attempts from the same source IP occur within a five-minute window.
-
-The primary sample authentication log was constructed to demonstrate several detection scenarios, including concentrated login failures, isolated attempts, irregular event intervals, and activity distributed across independent source IP addresses.
-
-| Metric | Result |
-|---|---:|
-| Failed authentication attempts | 16 |
-| Unique source IPs associated with failures | 5 |
-| Potential brute-force detections | 3 |
-| Detection threshold | 3 attempts |
-| Detection window | 5 minutes |
-
-A secondary authentication dataset was included to demonstrate parsing resilience when valid authentication events are accompanied by malformed records, invalid timestamps, and unrecognized event types.
-
-## CSV Security Reporting
-
-A structured CSV reporting mechanism was implemented to provide an exportable representation of failed-login statistics and detection outcomes.
-
-The following fields are included:
-
-| Field | Description |
-|---|---|
-| source_ip | Source IP associated with failed authentication attempts |
-| failed_attempts | Total failed attempts associated with the source IP |
-| brute_force_detected | Boolean indication of whether the detection criteria were satisfied |
+A sample generated report is also available:
+[CSV Security Report](docs/demo-report.csv).
 
 ## Automated Testing
 
-The application's functionality was evaluated through five dedicated automated test modules.
+Development dependencies can be installed using:
 
-| Testing category | Local test cases |
-|---|---:|
-| Configuration validation | 11 |
-| Authentication parsing | 11 |
-| Brute-force detection | 16 |
-| CSV reporting and filesystem protection | 18 |
-| Command-line execution | 17 |
-| **Total** | **73** |
+```powershell
+python -m pip install -r requirements-dev.txt
+```
 
-During the final local regression, all 73 test cases were passed in 2.04 seconds.
+The complete automated test suite can be executed using:
 
-Particular attention was given to detection-window boundaries, chronological event sorting, independent source IP evaluation, malformed record handling, filesystem protection, and application exit statuses.
+```powershell
+python -m pytest -q
+```
 
-The development dependencies may be installed using:
+Testing is organized across five modules:
 
-`python -m pip install -r requirements-dev.txt`
+- Configuration validation
+- Authentication log parsing
+- Threat detection
+- CSV reporting
+- Command-line functionality
 
-The automated test suite may be executed using:
+All 73 automated tests passed during final
+regression validation.
 
-`python -m pytest -q`
+![Automated test results](docs/screenshots/pytest-validation.png)
 
-## Technologies & Development Environment
+## Repository Structure
+
+```text
+python-security-log-analyzer/
+├── docs/
+│   ├── screenshots/
+│   ├── architecture.md
+│   ├── detection-logic.md
+│   ├── demonstrations.md
+│   └── demo-report.csv
+├── sample_logs/
+│   ├── login.log
+│   └── resilience_test.log
+├── tests/
+│   ├── test_cli.py
+│   ├── test_config.py
+│   ├── test_detection.py
+│   ├── test_parsing.py
+│   └── test_reporting.py
+├── .gitignore
+├── analyzer.py
+├── README.md
+└── requirements-dev.txt
+```
+
+## Project Scope
+
+This application was developed as an educational
+security engineering project focused on authentication
+log analysis and rule-based threat detection.
+
+It operates through batch processing rather than
+continuous, real-time security monitoring.
+
+Detection results indicate potentially suspicious
+authentication patterns and do not independently
+confirm malicious activity.
+
+## Technologies
 
 - Python
-- pytest
-- Git and GitHub
+- Pytest
+- CSV
+- Git
+- GitHub
 - Visual Studio Code
-- Windows PowerShell
-- Python Standard Library: argparse, csv, datetime, pathlib
-
-## Scope & Limitations
-
-This application was developed as an educational cybersecurity portfolio project rather than a production-grade security monitoring platform.
-
-Detection is limited to threshold-based analysis of supported authentication records. Real-time monitoring, distributed attack correlation, threat intelligence integration, and automated incident response have not been implemented.
-
-Source IP values are treated as supplied by the authentication records, and filesystem protection does not eliminate all possible race conditions.
-
-Generated alerts are intended to indicate potentially suspicious authentication activity rather than establish definitive evidence of malicious intent.
 
 ## Author
 
 Jehad Ewis
-
-Developed as part of an ongoing pursuit of Information Technology, Python programming, cybersecurity, and security engineering.
-
-Through this project, practical experience was gained in translating foundational programming concepts into security-oriented functionality, evaluating engineering decisions, debugging application behavior, and maintaining software reliability through automated testing.

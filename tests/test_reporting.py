@@ -5,7 +5,7 @@ import sys
 from analyzer import generate_csv_report, main
 
 
-# V1.5E-A1: Verify CSV report file creation
+# Verify CSV report file creation
 def test_report_creation(tmp_path):
 
     report_path = tmp_path / "report.csv"
@@ -15,7 +15,7 @@ def test_report_creation(tmp_path):
     assert report_path.is_file()
 
 
-# V1.5E-A2: Verify CSV column headers
+# Verify CSV column headers
 def test_report_schema(tmp_path):
 
     report_path = tmp_path / "report.csv"
@@ -33,7 +33,7 @@ def test_report_schema(tmp_path):
     ]
 
 
-# V1.5E-A3: Verify empty report contains only headers
+# Verify empty report contains only headers
 def test_empty_report(tmp_path):
 
     report_path = tmp_path / "report.csv"
@@ -47,7 +47,7 @@ def test_empty_report(tmp_path):
     assert len(rows) == 1
 
 
-# V1.5E-B: Verify CSV report content and detection accuracy
+# Verify CSV report content and detection accuracy
 @pytest.mark.parametrize("failed_by_ip, detected_ips, expected_rows", [
     (
         {"192.168.1.77": 4},
@@ -110,7 +110,7 @@ def test_missing_report_directory(tmp_path):
         generate_csv_report(report_path, {}, [])
 
 
-# V1.5E-C2/C3: Simulate filesystem write failures
+#Simulate filesystem write failures
 @pytest.mark.parametrize("error_type, message", [
     (PermissionError, "Simulated access denied"),
     (OSError, "Simulated disk write failure")
@@ -148,7 +148,7 @@ def test_csv_writer_error(tmp_path, monkeypatch):
         generate_csv_report(report_path, {}, [])
 
 
-# V1.5E-D1: Verify end-to-end report generation
+# Verify end-to-end report generation
 def test_reporting_integration(tmp_path, monkeypatch, capsys):
 
     log_path = tmp_path / "login.log"
@@ -207,11 +207,10 @@ def test_source_log_protection(tmp_path, monkeypatch, capsys):
 
     assert result == 1
     assert log_path.read_bytes() == original_content
-
     assert "Report destination cannot match the source log file." in capsys.readouterr().out
 
 
-# V1.5E-D3/D6: Verify integrated report exception handling
+# Verification integrated report exception handling
 @pytest.mark.parametrize("error_type, expected_message", [
     (FileNotFoundError, "Report error: Destination directory not found:"),
     (PermissionError, "Report error: Permission denied:"),
@@ -248,8 +247,41 @@ def test_reporting_exception_handling(
 
     assert result == 1
     assert not report_path.exists()
-
     captured = capsys.readouterr()
-
     assert expected_message in captured.out
+    assert "CSV report generated successfully:" not in captured.out
+
+
+# Prevent report generation when filesystem validation fails.
+def test_filesystem_validation_error(tmp_path, monkeypatch, capsys):
+    log_path = tmp_path / "login.log"
+    report_path = tmp_path / "report.csv"
+
+    log_path.write_text(
+        "2026-11-27 10:00:00 LOGIN_FAILED admin 192.168.1.77\n",
+        encoding="utf-8"
+    )
+
+    original_content = log_path.read_bytes()
+
+    monkeypatch.setattr(sys, "argv", [
+        "analyzer.py",
+        "--file", str(log_path),
+        "--report", str(report_path)
+    ])
+
+    def fail_validation(*args, **kwargs):
+        raise PermissionError("Simulated filesystem inspection failure")
+
+    monkeypatch.setattr(
+        "pathlib.Path.samefile", fail_validation
+    )
+
+    result = main()
+
+    assert result == 1
+    assert not report_path.exists()
+    assert log_path.read_bytes() == original_content
+    captured = capsys.readouterr()
+    assert "Report error: Unable to validate filesystem paths:" in captured.out
     assert "CSV report generated successfully:" not in captured.out

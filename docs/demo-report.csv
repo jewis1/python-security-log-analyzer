@@ -1,0 +1,6 @@
+source_ip,failed_attempts,brute_force_detected
+192.168.1.77,4,True
+10.0.0.15,2,False
+172.16.0.20,3,True
+192.168.1.99,4,True
+192.168.1.55,3,False
